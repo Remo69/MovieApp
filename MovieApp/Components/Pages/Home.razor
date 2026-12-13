@@ -1,7 +1,95 @@
 ﻿@page "/"
 
-<PageTitle>Home</PageTitle>
+<PageTitle>StreamNest - Home</PageTitle>
 
-<h1>Hello, world!</h1>
+<!-- Featured movie banner -->
+<div class="p-4 mb-4 bg-dark text-white rounded-4">
+    <div class="row align-items-center">
+        <div class="col-md-7">
+            <p class="text-uppercase small mb-1">Featured Movie</p>
+            <h1 class="fw-bold">@featured.Title</h1>
+            <p class="text-white-50">@featured.Genre • @featured.Year</p>
+            <p>@featured.Description</p>
+            <a class="btn btn-light me-2" href="movies">▶ Watch Now</a>
+            <a class="btn btn-outline-light" href="watchlist">+ My Watchlist</a>
+        </div>
+        <div class="col-md-5 text-center">
+            <div class="bg-secondary rounded-3 d-flex align-items-center justify-content-center" style="height:220px;">
+                <span class="text-white-50">Poster</span>
+            </div>
+        </div>
+    </div>
+</div>
 
-Welcome to your new app.
+<!-- Greeting -->
+<AuthorizeView>
+    <Authorized>
+        <p class="fs-5">Welcome back, <strong>@context.User.Identity?.Name</strong>!</p>
+    </Authorized>
+    <NotAuthorized>
+        <p class="fs-5">
+            <a href="Account/Login">Log in</a> or <a href="Account/Register">sign up</a> to get personalised recommendations.
+        </p>
+    </NotAuthorized>
+</AuthorizeView>
+
+<!-- Recommended For You -->
+<div class="d-flex justify-content-between align-items-center mt-4 mb-2">
+    <h3 class="mb-0">Recommended For You</h3>
+    <a href="movies">See all ›</a>
+</div>
+
+<div class="row row-cols-2 row-cols-md-5 g-3 mb-4">
+    @foreach (var movie in recommended)
+    {
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <div class="bg-secondary rounded-top d-flex align-items-center justify-content-center" style="height:150px;">
+                    <span class="text-white-50 small">Poster</span>
+                </div>
+                <div class="card-body p-2">
+                    <p class="card-title fw-semibold mb-1">@movie.Title</p>
+                    <p class="text-muted small mb-0">@movie.Reason</p>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Premium box -->
+<div class="p-4 border rounded-4 bg-light d-flex justify-content-between align-items-center flex-wrap">
+    <div>
+        <h4 class="mb-1">Advanced Recommendations <span class="badge bg-secondary">PREMIUM</span></h4>
+        <p class="text-muted mb-0">Unlock movie matches using your ratings, watch history and watchlist.</p>
+    </div>
+    <a class="btn btn-primary mt-2" href="premium">View Premium Plans</a>
+</div>
+
+@code {
+    // Sample data for now. Later this will come from the SQL Server database.
+    private class MovieCard
+    {
+        public string Title { get; set; } = "";
+        public string Genre { get; set; } = "";
+        public int Year { get; set; }
+        public string Description { get; set; } = "";
+        public string Reason { get; set; } = "";
+    }
+
+    private MovieCard featured = new()
+    {
+        Title = "Featured Movie Title",
+        Genre = "Sci-Fi",
+        Year = 2026,
+        Description = "A short movie description appears here so viewers can quickly decide what to watch."
+    };
+
+    private List<MovieCard> recommended = new()
+    {
+        new() { Title = "Movie One",   Reason = "Because you liked Action" },
+        new() { Title = "Movie Two",   Reason = "Similar to your ratings" },
+        new() { Title = "Movie Three", Reason = "Popular in Sci-Fi" },
+        new() { Title = "Movie Four",  Reason = "Top rated" },
+        new() { Title = "Movie Five",  Reason = "From your watchlist" }
+    };
+}
